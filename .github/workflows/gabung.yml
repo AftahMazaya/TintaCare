@@ -1,26 +1,32 @@
-# Menyalakan "auto-merge" untuk PR. Penggabungannya sendiri tetap menunggu aturan cabang main:
-# semua tes lulus dan pemilik repo menyetujui.
+# Setelah Build sebuah PR lulus, nyalakan "auto-merge" untuk PR itu. Penggabungannya tetap menunggu
+# aturan cabang main: semua tes lulus dan pemilik repo menyetujui.
 #
-# pull_request_target punya izin menulis, jadi alur ini tidak boleh mengambil atau menjalankan kode dari PR.
+# Alur ini punya izin menulis, jadi tidak boleh mengambil atau menjalankan kode dari PR.
 name: Gabung otomatis
 
 on:
-  pull_request_target:
-    types: [opened, reopened, synchronize, ready_for_review]
+  workflow_run:
+    workflows: [Build]
+    types: [completed]
 
 permissions: {}
 
 jobs:
   nyalakan:
-    if: ${{ !github.event.pull_request.draft && github.event.pull_request.base.ref == 'main' }}
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: write
       pull-requests: write
     steps:
       # PR yang mengubah alur GitHub Actions memang gagal di sini, dan harus digabungkan sendiri oleh pemilik.
-      - run: gh pr merge "$NOMOR" --auto --squash || echo "Digabungkan manual oleh pemilik."
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          NOMOR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          gh pr list --state open --base main --limit 200 --json number,headRefOid,isDraft \
+            --jq '.[] | select(.headRefOid == env.SHA and (.isDraft | not)) | .number' |
+          while read -r nomor; do
+            gh pr merge "$nomor" --auto --squash --match-head-commit "$SHA" || echo "PR $nomor digabungkan manual oleh pemilik."
+          done
