@@ -5,6 +5,7 @@ edition = "2021"
 description = "Perawatan printer Epson seri L: counter bantalan, pembersihan head, dan penyetelan."
 authors = ["AftahMazaya"]
 repository = "https://github.com/AftahMazaya/TintaCare"
+license = "GPL-3.0-only"
 publish = false
 
 [dependencies]

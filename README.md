@@ -68,4 +68,20 @@ Hasilnya di `target/release`.
 
 Alamat memori dan kunci model berasal dari penelitian terbuka [reinkpy](https://codeberg.org/atufi/reinkpy) dan [epson_print_conf](https://github.com/Ircama/epson_print_conf). Susunan ESC/P-R mengikuti [python-epson](https://github.com/ezrec/python-epson).
 
+## Memeriksa keaslian
+
+Unduh hanya dari halaman Releases repo ini. Tiap berkas punya bukti build dari GitHub, yang bisa dicek dengan [GitHub CLI](https://cli.github.com):
+
+```
+gh attestation verify TintaCare.exe --repo AftahMazaya/TintaCare
+```
+
+## Ikut mengembangkan
+
+PR dari siapa pun diterima. Baca [CONTRIBUTING.md](CONTRIBUTING.md) dulu, terutama bagian "jangan menebak".
+
+## Lisensi
+
+[GPL-3.0](LICENSE). Kamu boleh memakai, mengubah, dan membagikannya, asalkan versi yang kamu bagikan juga membuka kodenya dan tetap mencantumkan pembuatnya. Karya pihak ketiga ada di [PIHAK-KETIGA.md](PIHAK-KETIGA.md).
+
 Dibuat oleh [AftahMazaya](https://github.com/AftahMazaya).

@@ -1,0 +1,26 @@
+# Menyalakan "auto-merge" untuk PR. Penggabungannya sendiri tetap menunggu aturan cabang main:
+# semua tes lulus dan pemilik repo menyetujui.
+#
+# pull_request_target punya izin menulis, jadi alur ini tidak boleh mengambil atau menjalankan kode dari PR.
+name: Gabung otomatis
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, ready_for_review]
+
+permissions: {}
+
+jobs:
+  nyalakan:
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.base.ref == 'main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+    steps:
+      # PR yang mengubah alur GitHub Actions memang gagal di sini, dan harus digabungkan sendiri oleh pemilik.
+      - run: gh pr merge "$NOMOR" --auto --squash || echo "Digabungkan manual oleh pemilik."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NOMOR: ${{ github.event.pull_request.number }}
