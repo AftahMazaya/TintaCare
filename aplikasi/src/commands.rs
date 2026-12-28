@@ -201,7 +201,9 @@ fn describe(shared: &Shared, service: &Service, report: &Report) -> Value {
             "manual": h.manual_cleanings, "automatic": h.automatic_cleanings, "flushes": h.power_flushes,
             "errors": h.describe_errors(),
         })),
-        "levels": if service.profile.has_cleaning_levels { levels } else { Vec::new() },
+        "levels": if service.has_cleaning_levels() { levels } else { Vec::new() },
+        "family": service.profile.family,
+        "tried": profile::TRIED.contains(&service.model),
         "mechanics": service.has_adjustments(),
     })
 }
