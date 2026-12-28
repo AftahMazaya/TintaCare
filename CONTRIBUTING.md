@@ -9,6 +9,13 @@ PR dari siapa pun diterima. Alurnya:
 
 Kalau PR diubah setelah disetujui, persetujuannya hilang dan perlu diperiksa lagi.
 
+## Cabang dan rilis
+
+- `main` selalu siap dirilis dan tidak diubah langsung.
+- Satu cabang untuk satu urusan. Awali namanya dengan `fitur/`, `perbaikan/`, atau `dokumen/`, misalnya `fitur/dukung-l4260`.
+- Cabang dihapus otomatis setelah digabungkan.
+- Rilis dibuat pemilik repo dengan tag versi, misalnya `v2.1.0`. Paketnya lalu dibuat dan diterbitkan otomatis.
+
 ## Aturan khusus: jangan menebak
 
 Aplikasi ini bisa menulis memori printer, dan alamat yang salah bisa merusaknya. Karena itu:
