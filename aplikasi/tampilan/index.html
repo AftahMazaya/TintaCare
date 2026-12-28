@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TintaCare</title>
+<link rel="stylesheet" href="gaya.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 64 64">
+    <rect width="64" height="64" rx="13" fill="#17232B"/>
+    <rect x="19" y="8" width="26" height="14" fill="#fff"/>
+    <rect x="8" y="20" width="48" height="24" rx="5" fill="#B9C4CA"/>
+    <rect x="15" y="30" width="34" height="27" fill="#fff"/>
+    <path d="M32 30s9 10.500 9 16a9 9 0 0 1-18 0c0-5.500 9-16 9-16z" fill="#B3125E"/>
+  </symbol>
+</svg>
+
+<header>
+  <div class="bar">
+    <svg class="mark" aria-hidden="true"><use href="#logo"/></svg>
+    <h1>TintaCare</h1>
+    <span id="demo" class="note" hidden>Mode demo, printer simulasi</span>
+    <label class="pick"><span class="sr">Pilih printer</span><select id="printers" hidden></select></label>
+    <button id="refresh">Baca ulang</button>
+  </div>
+  <nav id="menu" aria-label="Menu">
+    <button data-page="kondisi">Kondisi</button>
+    <button data-page="perawatan">Perawatan</button>
+    <button data-page="cetak">Cetak</button>
+    <button data-page="mekanik">Mekanik</button>
+    <button data-page="web">Web printer</button>
+    <button data-page="cadangan">Cadangan</button>
+  </nav>
+</header>
+
+<main id="isi" tabindex="-1">
+  <section id="kosong" class="lone" hidden>
+    <h2 id="kosong-judul"></h2>
+    <p id="kosong-isi"></p>
+  </section>
+
+  <section data-panel="kondisi" hidden>
+    <div class="pad">
+      <div class="level" aria-hidden="true"><i id="pad-ink"></i></div>
+      <div>
+        <p id="model" class="note"></p>
+        <p id="percent" class="huge"></p>
+        <h2 id="advice"></h2>
+        <p id="advice-text"></p>
+      </div>
+    </div>
+    <div class="split">
+      <div>
+        <h2>Isi bantalan</h2>
+        <dl id="counters"></dl>
+        <h2>Riwayat printer</h2>
+        <dl id="details"></dl>
+      </div>
+      <div class="sheet">
+        <h2>Reset counter</h2>
+        <p>Reset hanya mengubah angka hitungan. Tinta di bantalan tetap ada, jadi ganti atau keringkan bantalannya dulu supaya tidak bocor.</p>
+        <label class="check"><input type="checkbox" id="check-pad"> Bantalan tinta sudah diganti atau dikeringkan</label>
+        <label class="check"><input type="checkbox" id="check-power"> Printer tidak akan dimatikan selama proses</label>
+        <button id="reset" class="main" disabled>Reset counter ke 0</button>
+        <p class="note">Nilai lama dicadangkan otomatis sebelum ada yang diubah.</p>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="perawatan" hidden>
+    <div class="split">
+      <div>
+        <h2>Mulai dari tes nozzle</h2>
+        <p>Cetak polanya dulu. Kalau semua garis utuh, head tidak perlu dibersihkan.</p>
+        <button id="nozzle" class="main">Cetak tes nozzle</button>
+        <div class="gap"></div>
+        <h2>Kalau satu warna hilang total</h2>
+        <p>Membersihkan berulang kali tidak menolong kalau tintanya tidak mengalir. Lihat tangkinya: tinta yang tidak turun setelah dibersihkan berarti jalurnya tersumbat, dan itu perlu dicek tukang servis.</p>
+      </div>
+      <div class="sheet">
+        <h2>Bersihkan head</h2>
+        <p id="no-levels" hidden>Tingkat pembersihan belum tersedia untuk model ini. Pakai menu di printernya.</p>
+        <fieldset id="levels"><legend class="sr">Tingkat pembersihan</legend></fieldset>
+        <p id="level-pad" class="caution" hidden></p>
+        <button id="clean" class="main">Bersihkan</button>
+      </div>
+    </div>
+    <p id="epson-row" hidden>Butuh perataan head bawaan Epson? <button id="epson" class="link">Buka setelan driver Epson</button></p>
+  </section>
+
+  <section data-panel="cetak" hidden>
+    <div class="split wide">
+      <div class="sheet">
+        <h2>Gambar tanpa pinggir</h2>
+        <p>Dikirim langsung ke printer lewat USB, tanpa driver Epson. Belum pernah dicoba di printer asli, jadi mulai dari satu lembar 4R.</p>
+        <div class="photo">
+          <canvas id="preview" role="img" aria-label="Pratinjau hasil cetak"></canvas>
+          <div>
+            <label class="button">Pilih gambar<input type="file" id="picture" accept="image/*" class="sr"></label>
+            <p id="picture-name" class="note">Belum ada gambar.</p>
+            <label>Ukuran kertas<select id="sheet"></select></label>
+            <label>Jenis kertas<select id="media"><option value="19">Foto glossy</option><option value="0">Kertas biasa</option></select></label>
+            <label>Kualitas<select id="quality"><option value="1">Normal</option><option value="2">Tinggi</option><option value="0">Draf</option></select></label>
+          </div>
+        </div>
+        <p id="sheet-caution" class="caution" hidden></p>
+        <button id="print-picture" class="main" disabled>Cetak gambar</button>
+      </div>
+      <div>
+        <h2>Tes warna</h2>
+        <p>Satu bidang dan sepuluh tingkat warna untuk tiap tinta. Bidangnya harus rata tanpa garis putih.</p>
+        <button data-print="warna">Cetak tes warna</button>
+        <div class="gap"></div>
+        <h2>Lembar ukur</h2>
+        <p>Penggaris di tiap tepi dan garis lurus panjang, untuk menilai penyetelan di menu Mekanik.</p>
+        <button data-print="ukur">Cetak lembar ukur</button>
+        <div class="gap"></div>
+        <h2>Satu warna penuh</h2>
+        <p>Untuk warna yang pudar atau garisnya putus sebagian. Kalau tidak keluar sama sekali, jangan dipaksa.</p>
+        <div id="inks" class="inks" role="group" aria-label="Pilih warna"></div>
+        <button data-print="tinta" id="print-ink" disabled>Cetak warna terpilih</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="mekanik" hidden>
+    <p id="no-mechanics" hidden>Menu mekanik belum didukung untuk model ini, karena alamat memorinya belum dicek.</p>
+    <div id="mechanics">
+      <p>Biarkan angkanya kalau hasil cetak sudah lurus. Cetak lembar ukur sebelum dan sesudah mengubah supaya bisa dibandingkan.</p>
+      <form id="settings" class="groups" novalidate></form>
+      <div class="row stick">
+        <button id="save-settings" class="main" disabled>Simpan ke printer</button>
+        <button id="undo-settings" disabled>Batalkan perubahan</button>
+        <span id="settings-note" class="note" role="status"></span>
+      </div>
+      <h2>Tes jalur kertas</h2>
+      <p>Menarik kertas kosong untuk mengecek apakah jalannya lurus dan satu per satu.</p>
+      <div class="row">
+        <label class="inline">Lembar<select id="feed-count"><option>1</option><option>2</option><option>3</option><option>5</option></select></label>
+        <button id="feed">Tarik kertas</button>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="web" hidden>
+    <form id="web-form" class="row">
+      <label class="grow"><span class="sr">Alamat printer</span><input id="web-host" list="web-list" placeholder="Alamat printer, contoh 192.168.1.20" autocomplete="off" spellcheck="false"></label>
+      <datalist id="web-list"></datalist>
+      <button class="main">Buka</button>
+      <button type="button" data-web="back" disabled>Kembali</button>
+      <button type="button" data-web="reload" disabled>Muat ulang</button>
+      <button type="button" data-web="home" disabled>Halaman utama</button>
+      <button type="button" data-web="advanced" disabled>Setelan lanjutan</button>
+    </form>
+    <div id="web-room">
+      <div id="web-idle" class="lone">
+        <h2>Setelan jaringan printer</h2>
+        <p>Nama printer, Wi-Fi, dan kata sandi admin diatur di halaman printer itu sendiri. Alamatnya ada di layar printer, di router, atau di lembar status jaringan.</p>
+      </div>
+      <div id="web-loading" class="lone" hidden>
+        <svg class="mark big" aria-hidden="true"><use href="#logo"/></svg>
+        <p>Memuat halaman printer</p>
+        <progress aria-label="Memuat halaman"></progress>
+      </div>
+    </div>
+  </section>
+
+  <section data-panel="cadangan" hidden>
+    <h2>Pulihkan nilai lama</h2>
+    <p>Cadangan dibuat otomatis tiap kali memori printer diubah, dan hanya berlaku untuk unit printer yang sama.</p>
+    <ul id="backups" class="list"></ul>
+    <div class="row">
+      <button id="memory">Simpan isi memori</button>
+      <button id="folder">Buka folder cadangan</button>
+    </div>
+    <p class="note">Salinan isi memori hanya dibaca, dan nomor serinya disamarkan.</p>
+  </section>
+</main>
+
+<footer>
+  <p id="message" role="status"></p>
+  <progress id="progress" hidden aria-label="Kemajuan proses"></progress>
+  <p class="note">Dibuat oleh <button id="github" class="link">github.com/AftahMazaya</button></p>
+</footer>
+
+<dialog id="dialog" aria-labelledby="dialog-title">
+  <h2 id="dialog-title"></h2>
+  <div id="dialog-body"></div>
+  <div id="dialog-actions" class="row"></div>
+</dialog>
+
+<div id="kertas" aria-hidden="true"></div>
+</body>
+</html>

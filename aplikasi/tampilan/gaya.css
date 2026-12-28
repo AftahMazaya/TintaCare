@@ -1,0 +1,196 @@
+/* Ink and paper. Magenta is reserved for the level of the waste pad; it never marks a control.
+   Bahnschrift is the DIN family used on machine labels, and ships with Windows. */
+:root {
+  --ink: #17232b;
+  --muted: #51606a;
+  --paper: #fff;
+  --desk: #e6ebee;
+  --line: #b9c4ca;
+  --edge: #6c7b85;
+  --hover: #eef2f4;
+  --level: #b3125e;
+  --warn: #8a2a00;
+  --warn-paper: #fdf1e9;
+  --label: Bahnschrift, "DIN Alternate", "Roboto Condensed", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+html { height: 100%; }
+body {
+  margin: 0;
+  height: 100%;
+  display: grid;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  background: var(--desk);
+  color: var(--ink);
+  font: 15px/1.5 "Segoe UI", system-ui, sans-serif;
+  overflow: hidden;
+}
+#kertas { display: none; }
+body > svg { position: absolute; }
+
+h1, h2, .huge, nav button { font-family: var(--label); }
+h1 { font-size: 21px; margin: 0; font-weight: 600; }
+h2 { font-size: 20px; line-height: 1.25; margin: 0 0 8px; font-weight: 600; text-wrap: balance; }
+p { margin: 0 0 14px; max-width: 62ch; text-wrap: pretty; }
+.note { color: var(--muted); font-size: 13.5px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.gap { height: 26px; }
+
+button, .button, select, input:not([type="checkbox"], [type="radio"]) {
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+  min-height: 44px;
+  padding: 0 16px;
+}
+button, .button { cursor: pointer; font-weight: 600; font-size: 14.5px; }
+.button { display: inline-flex; align-items: center; position: relative; }
+button:hover:not(:disabled), .button:hover { background: var(--hover); }
+button.main { background: var(--ink); border-color: var(--ink); color: #fff; }
+button.main:hover:not(:disabled) { background: #2c3e49; }
+button:disabled, button.main:disabled { background: #d9e0e4; border-color: #d9e0e4; color: #4b5862; cursor: default; }
+button.link { min-height: 0; padding: 4px 0; border: 0; background: none; font: inherit; text-decoration: underline; text-underline-offset: 3px; }
+button.link:hover:not(:disabled) { background: none; text-decoration-thickness: 2px; }
+select { padding: 0 10px; max-width: 100%; }
+:focus-visible, .button:focus-within { outline: 3px solid var(--ink); outline-offset: 3px; }
+main:focus-visible, dialog:focus-visible { outline: none; }
+
+header, footer { background: var(--paper); }
+header { border-bottom: 1px solid var(--line); }
+.bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; padding: 12px 28px 6px; }
+.bar .pick { margin-left: auto; }
+.mark { width: 34px; height: 34px; }
+.mark.big { width: 64px; height: 64px; }
+nav { display: flex; flex-wrap: wrap; padding: 0 18px; }
+nav button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 0 12px; font-size: 16px; color: var(--muted); white-space: nowrap; }
+nav button[aria-current] { color: var(--ink); border-color: var(--ink); }
+nav button:focus-visible { outline-offset: -4px; }
+
+main { overflow: auto; padding: 28px; }
+main > section { max-width: 1040px; margin: 0 auto; }
+.lone { max-width: 520px; margin: 9vh auto; }
+
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr)); gap: 28px 44px; align-items: start; }
+.split.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); }
+.sheet { background: var(--paper); border-radius: 6px; padding: 24px 26px; }
+.sheet > :last-child { margin-bottom: 0; }
+.sheet .note { margin-top: 10px; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 14px; }
+.grow { flex: 1 1 240px; }
+.grow input { width: 100%; }
+.caution { background: var(--warn-paper); color: var(--warn); border: 1px solid #e3b9a2; border-radius: 4px; padding: 10px 14px; }
+
+/* The absorbent pad itself: ink soaks in from the left with the measured value. */
+.pad { display: grid; gap: 22px; margin-bottom: 36px; }
+.level { height: 84px; background: var(--paper); border: 2px solid var(--ink); border-radius: 3px; overflow: hidden; }
+.level i { display: block; height: 100%; width: 0; background: var(--level); }
+.pad > div:last-child { display: grid; grid-template-columns: auto 1fr; column-gap: 26px; align-items: center; }
+.pad #model { grid-column: 1 / -1; margin: 0; font-size: 15px; }
+.huge { grid-row: 2 / span 2; font-size: clamp(56px, 11vw, 92px); line-height: 1; margin: 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pad h2 { align-self: end; margin: 0; }
+.pad #advice-text { align-self: start; margin: 4px 0 0; }
+.warn { color: var(--warn); }
+
+dl { margin: 0 0 28px; }
+dl > div { display: flex; justify-content: space-between; gap: 20px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+dt { color: var(--muted); }
+dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
+
+.check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.check + button { margin-top: 10px; }
+input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; cursor: pointer; }
+
+fieldset { border: 0; margin: 0 0 14px; padding: 0; min-width: 0; }
+#levels label { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+#levels input { margin-top: 2px; }
+#levels b { font-weight: 600; }
+#levels span { grid-column: 2; color: var(--muted); font-size: 14px; }
+
+.photo { display: flex; flex-wrap: wrap; gap: 22px; margin-bottom: 16px; }
+.photo canvas { width: 190px; background: var(--paper); border: 1px solid var(--edge); align-self: flex-start; }
+.photo > div { flex: 1 1 180px; min-width: 0; }
+.photo label:not(.button) { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+.photo #picture-name { overflow-wrap: anywhere; }
+.inks { display: flex; flex-wrap: wrap; gap: 0 22px; margin-bottom: 12px; }
+
+.groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 20px; align-items: start; margin: 18px 0; }
+.setting { display: grid; grid-template-columns: 1fr 92px; gap: 2px 18px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+.setting:last-child { border: 0; }
+.setting label { font-weight: 600; }
+.setting span { color: var(--muted); font-size: 13.5px; }
+.setting input { grid-column: 2; grid-row: 1 / span 3; align-self: center; width: 100%; padding: 0 8px; text-align: right; font-variant-numeric: tabular-nums; }
+.setting input[aria-invalid="true"] { border: 2px solid var(--warn); }
+.setting input[aria-invalid="true"] ~ .range { color: var(--warn); }
+.stick { position: sticky; bottom: -28px; background: var(--desk); padding: 14px 0; margin-bottom: 26px; }
+.inline { display: flex; align-items: center; gap: 10px; }
+
+[data-panel="web"] { max-width: none !important; height: 100%; display: flex; flex-direction: column; }
+#web-form { margin-bottom: 14px; }
+#web-room { flex: 1; min-height: 260px; background: var(--paper); border: 1px solid var(--line); overflow: auto; padding: 0 24px; }
+#web-loading { text-align: center; }
+#web-loading p { margin: 14px auto; }
+
+.list { list-style: none; margin: 0 0 22px; padding: 0; max-width: 720px; }
+.list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 20px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.list li > div { display: grid; }
+
+progress { appearance: none; display: block; width: 100%; height: 8px; border: 0; background: var(--desk); border-radius: 0; overflow: hidden; }
+#web-loading progress { background: var(--desk); }
+progress::-webkit-progress-bar { background: transparent; }
+progress::-webkit-progress-value { background: var(--ink); }
+/* Without a known length the bar shows that work goes on, and stops when the work stops. */
+progress:indeterminate { background: linear-gradient(90deg, transparent 0 35%, var(--ink) 35% 65%, transparent 65%) var(--desk); background-size: 220% 100%; animation: work 1.6s linear infinite; }
+@keyframes work { from { background-position: 100% 0; } to { background-position: -20% 0; } }
+
+footer { border-top: 1px solid var(--line); padding: 10px 28px; display: grid; grid-template-columns: 1fr auto; gap: 6px 24px; align-items: center; }
+footer p { margin: 0; max-width: none; }
+footer progress { grid-column: 1 / -1; grid-row: 2; }
+#message { min-height: 1.5em; }
+
+dialog { width: min(600px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 1px solid var(--ink); border-radius: 8px; padding: 28px 30px; color: var(--ink); background: var(--paper); overflow: auto; }
+dialog::backdrop { background: rgb(23 35 43 / .45); }
+dialog h2 { font-size: 23px; }
+dialog .row { margin: 22px 0 0; }
+dialog ul { margin: 0 0 14px; padding-left: 20px; }
+dialog code { font: 13px/1.6 Consolas, ui-monospace, monospace; overflow-wrap: anywhere; }
+.machine { display: block; width: min(320px, 100%); margin: 6px auto 20px; }
+.machine .head { transition: transform .25s linear; }
+.time { display: flex; justify-content: space-between; gap: 16px; margin-top: 8px; font-size: 14px; }
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 22px; margin-top: 16px; }
+.compare svg { width: 100%; border: 1px solid var(--line); display: block; margin-bottom: 8px; }
+.compare b { display: block; }
+
+@media (max-width: 640px) {
+  .bar { padding-inline: 16px; }
+  .bar .pick { margin-left: 0; flex: 1; }
+  .bar select { width: 100%; }
+  .bar #demo { flex-basis: 100%; order: 1; }
+  nav { padding: 0 6px; }
+  main { padding: 20px 16px; }
+  footer { padding-inline: 16px; grid-template-columns: 1fr; }
+  footer progress { grid-row: auto; }
+  .sheet, dialog { padding: 20px 18px; }
+  .pad > div:last-child { grid-template-columns: 1fr; }
+  .huge { grid-row: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  progress:indeterminate { animation-duration: 6s; }
+  .machine .head { transition: none; }
+}
+
+/* Test sheets. They are the only thing that reaches the paper. */
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { height: auto; background: #fff; display: block; overflow: visible; }
+  body > :not(#kertas) { display: none !important; }
+  #kertas { display: block; }
+  #kertas svg { display: block; width: 210mm; height: 297mm; break-after: page; }
+  #kertas svg:last-child { break-after: auto; }
+  * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}

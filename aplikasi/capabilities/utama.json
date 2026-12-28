@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "utama",
+  "description": "Hanya halaman aplikasi sendiri yang boleh memanggil perintah. Halaman web printer tidak termasuk.",
+  "local": true,
+  "webviews": ["utama"],
+  "permissions": ["core:event:default"]
+}

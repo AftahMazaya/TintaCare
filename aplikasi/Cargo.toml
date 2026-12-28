@@ -1,0 +1,31 @@
+[package]
+name = "tintacare"
+version = "2.0.0"
+edition = "2021"
+description = "Perawatan printer Epson seri L: counter bantalan, pembersihan head, dan penyetelan."
+authors = ["AftahMazaya"]
+repository = "https://github.com/AftahMazaya/TintaCare"
+publish = false
+
+[dependencies]
+mesin = { path = "../mesin" }
+notify-rust = "4"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tauri = { version = "2.13", features = ["unstable", "custom-protocol"] }
+
+[build-dependencies]
+tauri-build = "2.8"
+
+[target.'cfg(windows)'.dependencies]
+base64 = "0.22"
+sha2 = "0.10"
+webview2-com = "0.39"
+windows = { version = "0.62", features = [
+    "Win32_Foundation",
+    "Win32_System_Com",
+    "Win32_System_Com_StructuredStorage",
+    "Win32_System_Registry",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }

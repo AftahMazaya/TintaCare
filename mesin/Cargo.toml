@@ -1,0 +1,32 @@
+[package]
+name = "mesin"
+version = "2.0.0"
+edition = "2021"
+description = "Mesin TintaCare: USB, IEEE 1284.4, counter, pembersihan, dan ESC/P-R."
+publish = false
+
+[features]
+# Lets the macOS and Linux USB code be type-checked on Windows. It is never used there.
+periksa-nusb = ["dep:nusb"]
+
+[dependencies]
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+nusb = { version = "0.2", optional = true }
+sha2 = "0.10"
+
+[target.'cfg(unix)'.dependencies]
+nusb = "0.2"
+
+[target.'cfg(windows)'.dependencies.windows-sys]
+version = "0.61"
+features = [
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_Graphics_Printing",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Registry",
+    "Win32_System_Threading",
+]

@@ -1,0 +1,2 @@
+# Memberi pengguna yang sedang masuk izin memakai printer Epson lewat USB.
+SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="04b8", TAG+="uaccess"
