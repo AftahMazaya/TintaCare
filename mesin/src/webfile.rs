@@ -14,6 +14,19 @@ pub fn name_of(place: &str) -> Option<String> {
         .then(|| path[1..].replace('/', "-"))
 }
 
+/// The folder of one printer, named after its certificate. An address is not enough, because the router
+/// can give it to another printer later. A printer without a known certificate keeps nothing.
+pub fn folder_of(certificate: Option<&str>) -> Option<&str> {
+    certificate.filter(|c| c.len() == 64 && c.bytes().all(|b| b.is_ascii_hexdigit()))
+}
+
+/// Whether an answer really is the picture or style that its address promises. An error page sent in its
+/// place, a packed file or a cut-off one would spoil the look for days.
+pub fn is_sound(kind: Option<&str>, packed: bool, expected: Option<usize>, length: usize) -> bool {
+    let page = kind.is_some_and(|k| k.trim_start().to_ascii_lowercase().starts_with("text/html"));
+    !page && !packed && length > 0 && expected == Some(length)
+}
+
 pub fn type_of(name: &str) -> &'static str {
     match name.rsplit('.').next() {
         Some("CSS") => "text/css",

@@ -96,7 +96,7 @@ pub fn web_trust(app: AppHandle, web: State<Web>, shared: State<Shared>, fingerp
         page.host.clone()
     };
     hold(&shared.settings).set(&pin_note(&host), &fingerprint);
-    inside::navigate(&app, &address(&host, HOME))
+    inside::start(&app, &address(&host, HOME))
 }
 
 #[cfg(unix)]
@@ -110,6 +110,10 @@ mod inside {
 
     pub fn navigate(_: &AppHandle, address: &str) -> Result<(), String> {
         system::open(address)
+    }
+
+    pub fn start(app: &AppHandle, address: &str) -> Result<(), String> {
+        navigate(app, address)
     }
 
     pub fn history(_: &AppHandle, _: &str) -> Result<(), String> {
@@ -135,7 +139,8 @@ mod inside {
     use tauri::{Emitter, LogicalPosition, LogicalSize, Manager, Url, Webview, WebviewUrl};
     use webview2_com::Microsoft::Web::WebView2::Win32::*;
     use webview2_com::{
-        take_pwstr, ContentLoadingEventHandler, DOMContentLoadedEventHandler, NavigationCompletedEventHandler,
+        take_pwstr, ClearBrowsingDataCompletedHandler, ContentLoadingEventHandler, DOMContentLoadedEventHandler,
+        NavigationCompletedEventHandler,
         ServerCertificateErrorDetectedEventHandler, WebResourceRequestedEventHandler,
         WebResourceResponseReceivedEventHandler, WebResourceResponseViewGetContentCompletedHandler,
     };
@@ -148,8 +153,46 @@ mod inside {
     const MAX_BYTES: usize = 1 << 20;
     const MAX_AGE: Duration = Duration::from_secs(7 * 24 * 3600);
 
-    type Files = Arc<Mutex<HashMap<String, Vec<u8>>>>;
+    /// Pictures and styles of the printer that is open now. They follow its certificate.
+    struct Kept {
+        root: PathBuf,
+        owner: Option<String>,
+        files: HashMap<String, Vec<u8>>,
+    }
 
+    impl Kept {
+        fn turn_to(&mut self, page: &Page) {
+            let owner = webfile::folder_of(page.pinned.as_deref()).map(str::to_string);
+            if owner != self.owner {
+                self.files = owner.as_ref().map(|o| load(&self.root.join(o))).unwrap_or_default();
+                self.owner = owner;
+            }
+        }
+
+        fn wants(&self, name: &str) -> bool {
+            self.owner.is_some() && self.files.len() < MAX_FILES && !self.files.contains_key(name)
+        }
+
+        /// The answer may arrive after another printer was opened, so the owner is compared again.
+        fn add(&mut self, owner: Option<String>, name: String, content: Vec<u8>) {
+            if owner != self.owner || !self.wants(&name) {
+                return;
+            }
+            let Some(folder) = owner.map(|o| self.root.join(o)) else { return };
+            let _ = fs::create_dir_all(&folder);
+            let _ = fs::write(folder.join(&name), &content);
+            self.files.insert(name, content);
+        }
+
+        fn clear(&mut self) {
+            if let Some(owner) = &self.owner {
+                let _ = fs::remove_dir_all(self.root.join(owner));
+            }
+            self.files.clear();
+        }
+    }
+
+    type Shelf = Arc<Mutex<Kept>>;
     fn text(error: impl std::fmt::Display) -> String {
         format!("Web printer tidak bisa dibuka: {error}")
     }
@@ -169,10 +212,48 @@ mod inside {
         webview(app)?.navigate(address.parse::<Url>().map_err(text)?).map_err(text)
     }
 
-    pub fn history(app: &AppHandle, to: &str) -> Result<(), String> {
-        webview(app)?.eval(if to == "back" { "history.back()" } else { "location.reload()" }).map_err(text)
+    /// Opens a printer whose certificate was just accepted, without anything the browser kept from before.
+    pub fn start(app: &AppHandle, address: &str) -> Result<(), String> {
+        let address = address.to_string();
+        without_browser_cache(app, move |app| navigate(app, &address))
     }
 
+    /// Reloading fetches every picture and style again, so a page that looks wrong can always be mended.
+    pub fn history(app: &AppHandle, to: &str) -> Result<(), String> {
+        if to == "back" {
+            return webview(app)?.eval("history.back()").map_err(text);
+        }
+        if let Some(shelf) = app.try_state::<Shelf>() {
+            hold(&shelf).clear();
+        }
+        without_browser_cache(app, |app| webview(app)?.eval("location.reload()").map_err(text))
+    }
+
+    fn without_browser_cache(
+        app: &AppHandle,
+        next: impl FnOnce(&AppHandle) -> Result<(), String> + Send + 'static,
+    ) -> Result<(), String> {
+        let app = app.clone();
+        webview(&app)?
+            .with_webview(move |platform| {
+                let failed = app.clone();
+                let done = ClearBrowsingDataCompletedHandler::create(Box::new(move |_| {
+                    if let Err(error) = next(&app) {
+                        let _ = app.emit("web", json!({ "state": "failed", "text": error }));
+                    }
+                    Ok(())
+                }));
+                let clear = || unsafe {
+                    let core = platform.controller().CoreWebView2()?.cast::<ICoreWebView2_13>()?;
+                    let profile = core.Profile()?.cast::<ICoreWebView2Profile2>()?;
+                    profile.ClearBrowsingData(COREWEBVIEW2_BROWSING_DATA_KINDS_DISK_CACHE, &done)
+                };
+                if let Err(error) = clear() {
+                    let _ = failed.emit("web", json!({ "state": "failed", "text": text(error) }));
+                }
+            })
+            .map_err(text)
+    }
     pub fn place(app: &AppHandle, room: Option<&Room>) -> Result<(), String> {
         let Ok(view) = webview(app) else { return Ok(()) };
         let Some(room) = room else { return view.hide().map_err(text) };
@@ -309,11 +390,9 @@ mod inside {
             &mut token,
         )?;
 
-        // Files are kept for the printer that is opened first, so two printers never mix.
-        let owner = hold(&page).host.clone();
-        let folder = folder.join(&owner);
-        let files: Files = Arc::new(Mutex::new(load(&folder)));
-        let (kept, own) = (files.clone(), owner.clone());
+        let shelf: Shelf = Arc::new(Mutex::new(Kept { root: folder, owner: None, files: HashMap::new() }));
+        app.manage(shelf.clone());
+        let (kept, open) = (shelf.clone(), page.clone());
         core.AddWebResourceRequestedFilter(
             &HSTRING::from("https://*/PRESENTATION/*"),
             COREWEBVIEW2_WEB_RESOURCE_CONTEXT_ALL,
@@ -323,9 +402,11 @@ mod inside {
                 let Some(arguments) = arguments else { return Ok(()) };
                 let mut uri = PWSTR::null();
                 arguments.Request()?.Uri(&mut uri)?;
-                let Some(name) = kept_name(&take_pwstr(uri), &own) else { return Ok(()) };
-                let files = hold(&kept);
-                let Some(content) = files.get(&name) else { return Ok(()) };
+                let page = hold(&open);
+                let Some(name) = kept_name(&take_pwstr(uri), &page.host) else { return Ok(()) };
+                let mut kept = hold(&kept);
+                kept.turn_to(&page);
+                let Some(content) = kept.files.get(&name) else { return Ok(()) };
                 let stream = SHCreateMemStream(Some(content));
                 let headers = format!("Content-Type: {}\r\nContent-Length: {}", webfile::type_of(&name), content.len());
                 let answer = environment.CreateWebResourceResponse(
@@ -344,26 +425,33 @@ mod inside {
                 let Some(arguments) = arguments else { return Ok(()) };
                 let mut uri = PWSTR::null();
                 arguments.Request()?.Uri(&mut uri)?;
-                let Some(name) = kept_name(&take_pwstr(uri), &owner) else { return Ok(()) };
+                let (name, owner) = {
+                    let page = hold(&page);
+                    let Some(name) = kept_name(&take_pwstr(uri), &page.host) else { return Ok(()) };
+                    let mut kept = hold(&shelf);
+                    kept.turn_to(&page);
+                    if !kept.wants(&name) {
+                        return Ok(());
+                    }
+                    (name, kept.owner.clone())
+                };
                 let response = arguments.Response()?;
                 let mut status = 0;
                 response.StatusCode(&mut status)?;
-                if status != 200 || hold(&files).contains_key(&name) || hold(&files).len() >= MAX_FILES {
+                if status != 200 {
                     return Ok(());
                 }
-                let mut length = PWSTR::null();
-                response.Headers()?.GetHeader(&HSTRING::from("Content-Length"), &mut length)?;
-                let expected = take_pwstr(length).parse::<usize>().ok();
-                let (files, folder) = (files.clone(), folder.clone());
+                let headers = response.Headers()?;
+                let kind = header(&headers, "Content-Type");
+                let packed = header(&headers, "Content-Encoding").is_some_and(|e| !e.eq_ignore_ascii_case("identity"));
+                let expected = header(&headers, "Content-Length").and_then(|l| l.parse().ok());
+                let shelf = shelf.clone();
                 response.GetContent(&WebResourceResponseViewGetContentCompletedHandler::create(Box::new(
                     move |result, stream| {
                         result?;
                         let Some(content) = stream.and_then(|s| unsafe { read(&s) }) else { return Ok(()) };
-                        // A cut-off file would stay broken for days, so the length has to be right.
-                        if Some(content.len()) == expected && !content.is_empty() {
-                            let _ = fs::create_dir_all(&folder);
-                            let _ = fs::write(folder.join(&name), &content);
-                            hold(&files).insert(name, content);
+                        if webfile::is_sound(kind.as_deref(), packed, expected, content.len()) {
+                            hold(&shelf).add(owner, name, content);
                         }
                         Ok(())
                     },
@@ -373,6 +461,11 @@ mod inside {
         )
     }
 
+    unsafe fn header(headers: &ICoreWebView2HttpResponseHeaders, name: &str) -> Option<String> {
+        let mut value = PWSTR::null();
+        headers.GetHeader(&HSTRING::from(name), &mut value).ok()?;
+        Some(take_pwstr(value)).filter(|v| !v.is_empty())
+    }
     fn source(core: &ICoreWebView2) -> String {
         let mut uri = PWSTR::null();
         match unsafe { core.Source(&mut uri) } {

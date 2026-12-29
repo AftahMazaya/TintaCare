@@ -454,6 +454,22 @@ fn cetak_gambar_ditolak_saat_sibuk_dan_utuh_saat_siap() {
 }
 
 #[test]
+fn simpanan_web_dipisah_per_printer() {
+    use mesin::webfile::{folder_of, is_sound};
+    let (a, b) = ("A1".repeat(32), "B2".repeat(32));
+    assert_eq!(folder_of(Some(&a)), Some(a.as_str()));
+    assert_ne!(folder_of(Some(&a)), folder_of(Some(&b)));
+    for unknown in [None, Some(""), Some("192.0.2.7"), Some("../../lain"), Some(&a[1..])] {
+        assert_eq!(folder_of(unknown), None);
+    }
+    assert!(is_sound(Some("text/css"), false, Some(10), 10) && is_sound(None, false, Some(10), 10));
+    assert!(!is_sound(Some("text/HTML; charset=utf-8"), false, Some(10), 10), "halaman error bukan gaya");
+    assert!(!is_sound(Some("text/css"), true, Some(10), 10), "berkas terkompresi");
+    assert!(!is_sound(Some("text/css"), false, Some(10), 9) && !is_sound(Some("text/css"), false, None, 9));
+    assert!(!is_sound(Some("text/css"), false, Some(0), 0));
+}
+
+#[test]
 fn web_printer_hanya_menyimpan_gambar_dan_gaya() {
     let name = |p| mesin::webfile::name_of(p);
     assert_eq!(name("/PRESENTATION/IMAGE/Icn_low.PNG").as_deref(), Some("PRESENTATION-IMAGE-ICN_LOW.PNG"));
