@@ -15,7 +15,7 @@ TintaCare tidak dibuat oleh, dan tidak terkait dengan, Epson.
 | Tes nozzle | Ya, L3250 dengan versi 1 |
 | Bersihkan head: kuat dan kuras selang | Ya, L3250 dengan versi 1 |
 | Bersihkan head: ringan, sedang, isi tinta awal | Belum |
-| Web printer di dalam aplikasi (Windows) | Versi 1 ya. Versi 2 baru diuji dengan salinan halaman L3250, dan login belum dicoba |
+| Web printer di dalam aplikasi (Windows) | Ya, L3250. Login di halaman itu belum dicoba |
 | Reset dan pulihkan counter | Belum, baru di printer simulasi |
 | Ubah nilai mekanik dan tes jalur kertas | Belum, baru di printer simulasi |
 | Cetak gambar tanpa pinggir (ESC/P-R, tanpa driver) | Belum, baru di printer simulasi |
