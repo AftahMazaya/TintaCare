@@ -4,7 +4,7 @@ PR dari siapa pun diterima. Alurnya:
 
 1. Fork repo ini, buat cabang baru, lalu kerjakan perubahannya.
 2. Jalankan `cargo test -p mesin` dan coba aplikasinya dengan `--demo`.
-3. Kirim PR ke `main`. GitHub mengompilasi dan mengetesnya di Windows, macOS, dan Linux.
+3. Kirim PR ke `main`. GitHub mengompilasi dan mengetesnya di Windows dan Linux. macOS dites setelah perubahan masuk `main`, dan rilis hanya terbit kalau ketiganya lulus.
 4. Setelah semua tes lulus dan pemilik repo menyetujui, PR digabungkan otomatis.
 
 Kalau PR diubah setelah disetujui, persetujuannya hilang dan perlu diperiksa lagi.

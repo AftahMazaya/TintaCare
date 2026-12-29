@@ -17,11 +17,12 @@ jobs:
   build:
     strategy:
       fail-fast: false
+      # PR tidak menunggu macOS karena antrean mesinnya sering panjang. main dan rilis tetap memakai ketiganya.
       matrix:
-        include:
-          - { nama: windows, os: windows-latest }
-          - { nama: macos, os: macos-latest }
-          - { nama: linux, os: ubuntu-22.04 }
+        include: >-
+          ${{ fromJSON(github.event_name == 'pull_request'
+          && '[{"nama":"windows","os":"windows-latest"},{"nama":"linux","os":"ubuntu-22.04"}]'
+          || '[{"nama":"windows","os":"windows-latest"},{"nama":"linux","os":"ubuntu-22.04"},{"nama":"macos","os":"macos-latest"}]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -56,7 +57,7 @@ jobs:
             target/release/bundle/deb/*.deb
             target/release/bundle/appimage/*.AppImage
 
-  # Satu tanda untuk aturan cabang main: hijau hanya kalau ketiga sistem lulus.
+  # Satu tanda untuk aturan cabang main: hijau hanya kalau semua sistem yang dites lulus.
   lulus:
     if: always()
     needs: build
