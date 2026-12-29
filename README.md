@@ -29,7 +29,7 @@ Yang benar-benar pernah dipakai dengan printer asli baru **L3250**. Model lain d
 - Pembersihan head bertingkat: L1210, L3210, L3250, L3251, L3260, L5290
 - Menu mekanik: L3210, L3250, L3251
 
-Model lain sengaja ditolak, karena kunci atau alamat memorinya berbeda dan salah tulis bisa merusak printer. Kalau modelmu berhasil dipakai, kabari lewat Issue supaya bisa ditandai terbukti.
+Model lain sengaja ditolak, karena kunci atau alamat memorinya berbeda dan salah tulis bisa merusak printer. Kalau modelmu berhasil dipakai, [kabari lewat Issue](https://github.com/AftahMazaya/TintaCare/issues/new?template=laporan-printer.yml) supaya bisa ditandai terbukti.
 
 ## Sebelum mereset counter
 
@@ -109,6 +109,8 @@ Status: not signed yet. We are preparing an application to SignPath Foundation. 
 Only files built from this repository by GitHub Actions will be signed, and every release needs manual approval. Changes from other contributors are reviewed before they are merged.
 
 ## Ikut mengembangkan
+
+TintaCare ingin jadi satu aplikasi perawatan untuk semua printer. Sekarang baru sampai Epson seri L, dan yang pernah dicoba dengan printer asli baru L3250. Punya printer lain? Lihat [apa yang bisa kamu bantu](https://github.com/AftahMazaya/TintaCare/issues/6), atau [laporkan hasilnya di printermu](https://github.com/AftahMazaya/TintaCare/issues/new?template=laporan-printer.yml).
 
 PR dari siapa pun diterima. Baca [CONTRIBUTING.md](CONTRIBUTING.md) dulu, terutama bagian "jangan menebak".
 
