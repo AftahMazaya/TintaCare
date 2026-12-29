@@ -37,7 +37,7 @@ Reset hanya mengubah angka. Tinta di bantalan tetap ada. Ganti atau keringkan ba
 - Cadangan hanya berlaku untuk unit printer yang sama. Nomor seri tidak disimpan, hanya sidiknya.
 - Perintah ditolak selama printer bekerja atau masih ada dokumen di antrean cetak.
 - Web printer hanya membuka alamat yang dipilih lewat HTTPS, dan memeriksa sidik sertifikatnya. Halaman itu tidak bisa memanggil perintah aplikasi.
-- Tidak ada data yang dikirim ke internet.
+- Aplikasi tidak mengirim data ke internet. Rinciannya di bagian [Privasi](#privasi).
 
 ## Menjalankan
 
@@ -75,6 +75,33 @@ Unduh hanya dari halaman Releases repo ini. Tiap berkas punya bukti build dari G
 ```
 gh attestation verify TintaCare.exe --repo AftahMazaya/TintaCare
 ```
+
+## Privasi
+
+This program will not transfer any information to other networked systems unless specifically requested by the user or the person installing or operating it.
+
+- Tidak ada akun, iklan, statistik pemakaian, atau pemeriksaan versi baru.
+- Aplikasi hanya menghubungi printer yang kamu pilih, lewat USB atau alamat jaringan yang kamu masukkan.
+- Cadangan disimpan di `Dokumen/TintaCare`. Di Windows, CSS dan gambar halaman web printer disimpan di komputer paling lama 7 hari.
+- Tampilan aplikasi memakai komponen web milik sistem. Di Windows itu Microsoft Edge WebView2, yang mengikuti [kebijakan privasi Microsoft](https://privacy.microsoft.com/privacystatement). Kalau komponen itu belum ada, pemasang mengunduhnya dari Microsoft.
+
+## Menghapus aplikasi
+
+- **Windows:** Setelan > Aplikasi > TintaCare > Hapus instalan. Untuk versi tanpa pemasang, cukup hapus `TintaCare.exe`.
+- **macOS:** pindahkan TintaCare dari folder Aplikasi ke Sampah.
+- **Linux:** hapus lewat pengelola paket, atau hapus berkas AppImage beserta `/etc/udev/rules.d/70-tintacare.rules`.
+
+Cadangan di `Dokumen/TintaCare` sengaja tidak ikut terhapus. Di Windows, simpanan halaman web printer ada di `%LOCALAPPDATA%\io.github.aftahmazaya.tintacare`. Keduanya boleh dihapus sendiri.
+
+## Code signing policy
+
+Status: not signed yet. We are preparing an application to SignPath Foundation. Once it is accepted, Windows releases will use free code signing provided by [SignPath.io](https://about.signpath.io), certificate by [SignPath Foundation](https://signpath.org).
+
+- Committers and reviewers: [AftahMazaya](https://github.com/AftahMazaya)
+- Approvers: [AftahMazaya](https://github.com/AftahMazaya)
+- Privacy policy: see [Privasi](#privasi)
+
+Only files built from this repository by GitHub Actions will be signed, and every release needs manual approval. Changes from other contributors are reviewed before they are merged.
 
 ## Ikut mengembangkan
 
