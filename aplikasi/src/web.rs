@@ -28,6 +28,7 @@ pub struct Web {
 
 /// Where the page sits inside the window, in the same units as the page itself uses.
 #[derive(Deserialize)]
+#[cfg_attr(unix, allow(dead_code))]
 pub struct Room {
     x: f64,
     y: f64,
