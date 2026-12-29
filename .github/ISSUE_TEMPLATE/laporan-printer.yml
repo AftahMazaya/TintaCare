@@ -1,0 +1,59 @@
+name: Laporan printer / Printer report
+description: Ceritakan hasil TintaCare di printermu. Tell us how TintaCare works on your printer.
+title: "[Printer] "
+labels: ["help wanted"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Mulai dari membaca saja. Jangan mereset counter atau mengubah nilai mekanik hanya untuk mengetes.
+        Start with reading only. Do not reset counters or change mechanical values just to test.
+  - type: input
+    id: model
+    attributes:
+      label: Merek dan model / Brand and model
+      placeholder: Epson L5290
+    validations:
+      required: true
+  - type: input
+    id: firmware
+    attributes:
+      label: Firmware
+      description: Ada di halaman Kondisi, bagian Riwayat printer. Shown on the Kondisi page.
+  - type: dropdown
+    id: sistem
+    attributes:
+      label: Sistem operasi / Operating system
+      options: [Windows, macOS, Linux]
+    validations:
+      required: true
+  - type: checkboxes
+    id: berhasil
+    attributes:
+      label: Yang berhasil / What worked
+      options:
+        - label: Printer dikenali / Printer detected
+        - label: Counter bantalan terbaca / Waste counter read
+        - label: Isi tangki tinta terbaca / Ink levels read
+        - label: Nilai mekanik terbaca / Mechanical values read
+        - label: Tes nozzle / Nozzle check
+        - label: Halaman web printer terbuka / Printer web page opened
+  - type: textarea
+    id: hasil
+    attributes:
+      label: Hasilnya / Result
+      description: Angka yang tampil, pesan kesalahan, atau hal yang janggal. Numbers, error messages, or anything odd.
+    validations:
+      required: true
+  - type: textarea
+    id: sumber
+    attributes:
+      label: Sumber data / Data source
+      description: Untuk model yang belum didukung, tulis tautan ke penelitian atau dokumentasinya. For unsupported models, link the research or documentation.
+  - type: checkboxes
+    id: aman
+    attributes:
+      label: Sebelum mengirim / Before sending
+      options:
+        - label: Tidak ada nomor seri, alamat IP, atau data pribadi di laporan ini. No serial number, IP address, or personal data in this report.
+          required: true
