@@ -27,7 +27,7 @@ pub struct Shared {
     pub working: AtomicBool,
     pub settings: Mutex<Settings>,
     folder: PathBuf,
-    simulated: Simulated,
+    simulated: [(UsbPrinter, Simulated); 2],
     printers: Mutex<Vec<UsbPrinter>>,
     service: Mutex<Option<Service>>,
 }
@@ -73,6 +73,10 @@ impl Drop for Working<'_> {
 
 impl Shared {
     pub fn new(demo: bool, home: PathBuf) -> Shared {
+        let model = |name: &str| UsbPrinter { path: format!("demo {name}"), model: Some(format!("{name} Series")) };
+        // The second one estimates its ink, which a real L3250 does not do.
+        let tracking = Simulated::new("DEMO000002");
+        tracking.lock().inks = [62, 35, 80, 9];
         let backups = home.join("Cadangan");
         let folder = if demo { backups.join("Demo") } else { backups };
         let settings = if demo { folder.join("setelan.txt") } else { home.join("setelan.txt") };
@@ -81,7 +85,7 @@ impl Shared {
             working: AtomicBool::new(false),
             settings: Mutex::new(Settings::load(&settings)),
             folder,
-            simulated: Simulated::new("DEMO000001"),
+            simulated: [(model("L3250"), Simulated::new("DEMO000001")), (model("L5290"), tracking)],
             printers: Mutex::new(Vec::new()),
             service: Mutex::new(None),
         }
@@ -147,7 +151,7 @@ pub fn start(shared: State<Shared>) -> Value {
 pub fn find_printers(shared: State<Shared>) -> Answer<Vec<Value>> {
     let _working = shared.begin()?;
     let found = if shared.demo {
-        vec![UsbPrinter { path: "demo".into(), model: Some("L3250 Series".into()) }]
+        shared.simulated.iter().map(|(printer, _)| printer.clone()).collect()
     } else {
         usb::list_epson()
     };
@@ -161,7 +165,7 @@ pub fn find_printers(shared: State<Shared>) -> Answer<Vec<Value>> {
 pub fn read_printer(shared: State<Shared>, path: String) -> Answer<Value> {
     let model = hold(&shared.printers).iter().find(|p| p.path == path).and_then(|p| p.model.clone());
     let model = model.ok_or("Printer sedang dipakai program lain.")?;
-    let simulated = shared.demo.then(|| shared.simulated.clone());
+    let simulated = shared.simulated.iter().find(|(p, _)| shared.demo && p.path == path).map(|(_, s)| s.clone());
     let open = Arc::new(move || match &simulated {
         Some(printer) => Ok(printer.connect()),
         None => UsbPort::open(&path).map(|port| Box::new(port) as Box<dyn BytePort>),
@@ -191,6 +195,9 @@ fn describe(shared: &Shared, service: &Service, report: &Report) -> Value {
         "readAt": clock::now().hour_minute(),
         "counters": report.counters.iter().map(|r| json!({
             "name": r.counter.name, "value": r.value, "maximum": r.counter.maximum, "percent": r.percent(),
+        })).collect::<Vec<_>>(),
+        "inks": report.status.inks.iter().map(|ink| json!({
+            "name": ink.name(), "color": ink.color, "level": ink.level,
         })).collect::<Vec<_>>(),
         "pages": report.status.total_pages,
         "scans": report.scans,

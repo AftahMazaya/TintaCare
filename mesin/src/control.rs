@@ -15,6 +15,27 @@ pub struct Status {
     pub error: Option<u8>,
     /// Sheets printed so far. A real L3250 adds one for every nozzle check.
     pub total_pages: Option<u32>,
+    pub inks: Vec<Ink>,
+}
+
+#[derive(Clone, Debug, PartialEq)]
+pub struct Ink {
+    pub color: u8,
+    /// What the printer estimates from its own use, in percent. A real L3250 does not track its tanks and
+    /// sends 0x69 for every color, so anything above 100 counts as not known.
+    pub level: Option<u8>,
+}
+
+impl Ink {
+    pub fn name(&self) -> String {
+        match self.color {
+            0 => "Hitam".into(),
+            1 => "Cyan".into(),
+            2 => "Magenta".into(),
+            3 => "Kuning".into(),
+            other => format!("Warna {other}"),
+        }
+    }
 }
 
 impl Status {
@@ -226,6 +247,13 @@ pub fn parse_status(reply: &[u8]) -> Status {
         match kind {
             0x01 if length > 0 => status.state = Some(field[0]),
             0x02 if length > 0 => status.error = Some(field[0]),
+            // The first byte tells how long each entry is: ink slot, color, level.
+            0x0F if length > 0 && field[0] >= 3 => {
+                status.inks = field[1..]
+                    .chunks_exact(field[0] as usize)
+                    .map(|ink| Ink { color: ink[1], level: Some(ink[2]).filter(|level| *level <= 100) })
+                    .collect();
+            }
             0x36 if length >= 12 => {
                 let pages = i32::from_le_bytes([field[8], field[9], field[10], field[11]]);
                 status.total_pages = u32::try_from(pages).ok().or(status.total_pages);
