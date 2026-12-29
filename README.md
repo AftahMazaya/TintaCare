@@ -11,6 +11,7 @@ TintaCare tidak dibuat oleh, dan tidak terkait dengan, Epson.
 | Fungsi | Terbukti di printer asli |
 |---|---|
 | Baca counter, status, riwayat, dan nilai mekanik | Ya, L3250 dengan versi 1. Versi 2 mengirim data yang sama |
+| Perkiraan isi tangki tinta | Belum. L3250 asli ternyata tidak memantau tangkinya. Model yang memantau, misalnya L5290, perlu dicoba |
 | Tes nozzle | Ya, L3250 dengan versi 1 |
 | Bersihkan head: kuat dan kuras selang | Ya, L3250 dengan versi 1 |
 | Bersihkan head: ringan, sedang, isi tinta awal | Belum |

@@ -388,6 +388,33 @@ fn identitas_usb_dan_status_rusak_tidak_membuat_program_berhenti() {
     assert_eq!(state(b"@BDC ST2\r\n\x03\x00\x01\x01\x04").state, Some(4));
 }
 
+#[test]
+fn isi_tinta_dibaca_hanya_kalau_printer_memantaunya() {
+    let inks = |data: &[u8]| -> Vec<(String, Option<u8>)> {
+        let reply = [&b"@BDC ST2\r\n"[..], &[data.len() as u8, 0], data].concat();
+        parse_status(&reply).inks.iter().map(|ink| (ink.name(), ink.level)).collect()
+    };
+    let named = |levels: [Option<u8>; 4]| -> Vec<(String, Option<u8>)> {
+        ["Hitam", "Kuning", "Magenta", "Cyan"].map(String::from).into_iter().zip(levels).collect()
+    };
+    // Sent by a real L3250, which does not track its tanks.
+    let real = [0x0F, 13, 3, 1, 0, 0x69, 5, 3, 0x69, 4, 2, 0x69, 3, 1, 0x69];
+    assert_eq!(inks(&real), named([None; 4]));
+    let tracked = [0x0F, 13, 3, 1, 0, 100, 5, 3, 0, 4, 2, 80, 3, 1, 35];
+    assert_eq!(inks(&tracked), named([Some(100), Some(0), Some(80), Some(35)]));
+    // Longer entries, a cut off entry, and entry sizes that make no sense.
+    assert_eq!(inks(&[0x0F, 9, 4, 1, 0, 50, 0, 3, 1, 60, 0]), [("Hitam".into(), Some(50)), ("Cyan".into(), Some(60))]);
+    assert_eq!(inks(&[0x0F, 6, 3, 1, 0, 50, 5, 3]), [("Hitam".into(), Some(50))]);
+    for broken in [&[0x0F, 0][..], &[0x0F, 1, 3], &[0x0F, 4, 0, 1, 0, 50], &[0x0F, 4, 2, 1, 0, 50]] {
+        assert!(inks(broken).is_empty());
+    }
+
+    let (p, f) = (printer(), Folder::new());
+    p.lock().inks = [62, 35, 80, 9];
+    let report = service_for("L5290 Series", &p, &f.0).read().unwrap();
+    assert_eq!(report.status.inks.iter().map(|ink| ink.level).collect::<Vec<_>>(), [Some(62), Some(9), Some(80), Some(35)]);
+}
+
 fn unpack(data: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
     let mut i = 0;

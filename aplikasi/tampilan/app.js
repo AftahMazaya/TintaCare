@@ -162,6 +162,25 @@ async function readAgain(message) {
   say(message + (answer ? '' : ' Tampilannya belum diperbarui. Tekan Baca ulang.'));
 }
 
+/** The printer estimates these from its own use. Some models do not, and then there is no number to show. */
+function showInks(inks) {
+  const known = inks.filter((ink) => ink.level != null);
+  $('ink').hidden = inks.length === 0;
+  $('tanks').hidden = known.length === 0;
+  rows('tanks', known.map((ink) => [ink.name, `Kira-kira ${ink.level}%`]));
+  $('tanks').querySelectorAll('dt').forEach((name, i) => {
+    const tank = element('span', '', 'tank');
+    const fill = element('i');
+    fill.style.width = `${known[i].level}%`;
+    fill.dataset.color = known[i].color;
+    tank.append(fill);
+    name.after(tank);
+  });
+  $('ink-note').textContent = known.length
+    ? 'Perkiraan printer dari pemakaian, bukan hasil ukur. Bisa meleset kalau level tidak diatur ulang di printer setelah isi tinta, jadi tetap lihat garis di tangkinya.'
+    : 'Printer ini tidak memantau isi tangkinya. Lihat garis di tangki.';
+}
+
 function showReport() {
   const { percent, padFull, history } = report;
   $('model').textContent = `Epson ${report.model}, ${report.status.toLowerCase()}`;
@@ -175,6 +194,7 @@ function showReport() {
   $('advice').textContent = title;
   $('advice').classList.toggle('warn', percent >= 80 || padFull);
   $('advice-text').textContent = text;
+  showInks(report.inks);
   rows('counters', report.counters.map((c) => [c.name, `${number(c.value)} dari ${number(c.maximum)} (${decimal(c.percent)}%)`]));
   rows('details', [
     ['Lembar tercetak', number(report.pages)],

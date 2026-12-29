@@ -13,6 +13,8 @@ pub struct State {
     pub writes: Vec<u16>,
     pub state: u8,
     pub error: Option<u8>,
+    /// Black, cyan, magenta, yellow. A real L3250 sends 0x69, which means it does not track them.
+    pub inks: [u8; 4],
     /// The printer answers OK for this address but keeps the old value.
     pub ignored_write: Option<u16>,
     pub service_mode: bool,
@@ -54,6 +56,7 @@ impl Simulated {
             writes: Vec::new(),
             state: 4,
             error: None,
+            inks: [0x69; 4],
             ignored_write: None,
             service_mode: false,
             last_job: Vec::new(),
@@ -174,6 +177,8 @@ impl State {
                 if let Some(error) = self.error {
                     body.extend([2, 1, error]);
                 }
+                let [black, cyan, magenta, yellow] = self.inks;
+                body.extend([0x0F, 13, 3, 1, 0, black, 5, 3, yellow, 4, 2, magenta, 3, 1, cyan]);
                 body.extend([0x36, 12, 255, 255, 255, 255, 255, 255, 255, 255, 0x75, 4, 0, 0]);
                 [&b"@BDC ST2\r\n"[..], &[body.len() as u8, 0], &body].concat()
             }

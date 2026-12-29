@@ -102,6 +102,16 @@ dl > div { display: flex; justify-content: space-between; gap: 20px; padding: 8p
 dt { color: var(--muted); }
 dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; }
 
+/* Ink tanks use the colors of the ink they hold. */
+#ink { margin-bottom: 28px; }
+#tanks { margin-bottom: 10px; }
+#tanks > div { display: grid; grid-template-columns: 76px 1fr 110px; align-items: center; }
+.tank { height: 14px; background: var(--paper); border: 1px solid var(--edge); border-radius: 2px; overflow: hidden; }
+.tank i { display: block; height: 100%; background: var(--ink); }
+.tank i[data-color="1"] { background: #0089b8; }
+.tank i[data-color="2"] { background: #c2187a; }
+.tank i[data-color="3"] { background: #e3b800; }
+
 .check { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
 .check + button { margin-top: 10px; }
 input[type="checkbox"], input[type="radio"] { width: 20px; height: 20px; margin: 0; accent-color: var(--ink); flex: none; cursor: pointer; }
