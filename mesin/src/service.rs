@@ -74,8 +74,10 @@ impl Service {
 
     fn read_extras(&self, control: &mut Control, report: &mut Report) -> Done<()> {
         report.firmware = control.firmware()?;
-        report.head_passes = Some(control.number(profile::PASS_TOTAL_ADDRESS, 4)?);
-        report.scans = Some(control.number(profile::SCAN_TOTAL_ADDRESS, 4)?);
+        if self.profile.has_totals {
+            report.head_passes = Some(control.number(profile::PASS_TOTAL_ADDRESS, 4)?);
+            report.scans = Some(control.number(profile::SCAN_TOTAL_ADDRESS, 4)?);
+        }
         if self.has_adjustments() {
             report.history = Some(History::read(control)?);
         }
@@ -100,6 +102,10 @@ impl Service {
         }
         require_idle(&mut control)?;
         self.change(&mut control, &backup.values, progress)
+    }
+
+    pub fn has_cleaning_levels(&self) -> bool {
+        self.profile.cleaning_models.contains(&self.model)
     }
 
     pub fn has_adjustments(&self) -> bool {
@@ -182,6 +188,9 @@ impl Service {
 
     /// Cleans the head and returns when the printer reports that it is ready again.
     pub fn clean_head(&self, level: &CleaningLevel) -> Done<()> {
+        if !self.has_cleaning_levels() {
+            return Fail::printer(format!("Tingkat pembersihan belum didukung untuk {}.", self.model));
+        }
         let mut control = self.connect()?;
         require_ready(&mut control)?;
         control.start_cleaning(level)?;

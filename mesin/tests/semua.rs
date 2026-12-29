@@ -235,8 +235,9 @@ fn pembersihan_ditolak_saat_printer_belum_siap() {
 #[test]
 fn model_tanpa_data_servis_tidak_dibersihkan() {
     let (p, f) = (printer(), Folder::new());
-    // The simulated printer answers as an L3250, so an L3150 fails before or at the level check.
-    assert!(service_for("L3150 Series", &p, &f.0).clean_head(&cleaning::ALL[0]).is_err());
+    for name in ["L3150 Series", "L5296 Series"] {
+        refused(service_for(name, &p, &f.0).clean_head(&cleaning::ALL[0]), "belum didukung");
+    }
     assert!(p.view().last_service_data.is_none());
 }
 
@@ -359,6 +360,18 @@ fn hanya_model_yang_persis_cocok_yang_didukung() {
     let family = |n| profile::find(n).map(|(p, _)| p.family);
     assert_eq!(family("L3250 Series"), Some("L3210 / L3250"));
     assert_eq!(family("EPSON L3110 Series"), Some("L3110 / L3150"));
+    assert_eq!(family("L5296 Series"), Some("L3210 / L3250"));
+    assert_eq!(family("L3256 Series"), Some("L3210 / L3250"));
+    assert_eq!(family("L5190 Series"), Some("L3110 / L3150"));
+    // These use other keys or addresses, so they have to stay out.
+    for other in ["L4260 Series", "L6270 Series", "L4150 Series", "L15150 Series"] {
+        assert_eq!(family(other), None, "{other}");
+    }
+    let mut all: Vec<_> = profile::ALL.iter().flat_map(|p| p.models).collect();
+    let count = all.len();
+    all.sort();
+    all.dedup();
+    assert_eq!(all.len(), count, "satu model tidak boleh ada di dua keluarga");
     for other in ["L3252 Series", "ET-3250", "XL3250", "L32500", ""] {
         assert_eq!(family(other), None, "{other}");
     }
@@ -478,4 +491,14 @@ fn web_printer_hanya_menyimpan_gambar_dan_gaya() {
     ] {
         assert_eq!(name(live), None, "{live}");
     }
+}
+
+#[test]
+fn printer_dengan_kunci_lain_menolak_dan_tidak_pernah_ditulis() {
+    let (p, f) = (printer(), Folder::new());
+    // The simulated printer has the key of an L3250, so a program that takes it for an L5190 gets nowhere.
+    let s = service_for("L5190 Series", &p, &f.0);
+    refused(s.read().map(|_| ()), "menolak pembacaan");
+    refused(s.reset(&mut quiet()), "menolak pembacaan");
+    assert!(p.view().writes.is_empty() && !p.view().service_mode);
 }

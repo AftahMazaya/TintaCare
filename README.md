@@ -1,5 +1,7 @@
 # TintaCare
 
+[![Build](https://github.com/AftahMazaya/TintaCare/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/AftahMazaya/TintaCare/actions/workflows/build.yml)
+
 Aplikasi perawatan printer Epson seri L lewat USB: baca dan reset counter bantalan tinta, bersihkan head, tes nozzle, penyetelan mekanik, dan setelan jaringan printer. Ditulis dalam Rust, tampilannya memakai Tauri.
 
 TintaCare tidak dibuat oleh, dan tidak terkait dengan, Epson.
@@ -20,11 +22,14 @@ TintaCare tidak dibuat oleh, dan tidak terkait dengan, Epson.
 
 ## Model
 
-- Reset counter: L1210, L3110, L3150, L3210, L3250, L3251, L3260, L5290
+Yang benar-benar pernah dipakai dengan printer asli baru **L3250**. Model lain di bawah ini memakai kunci dan alamat yang sama persis menurut penelitian reinkpy, dan aplikasinya menandai kalau modelmu belum pernah dicoba.
+
+- Baca dan reset counter, keluarga L3250 (78 model): L1210, L1216, L1218, L1219, L1230, L1236, L1238, L1239, L1250, L1256, L1258, L1259, L1270, L1276, L1278, L1279, L3200, L3201, L3203, L3205, L3206, L3207, L3208, L3209, L3210, L3211, L3213, L3215, L3216, L3217, L3218, L3219, L3230, L3231, L3233, L3235, L3236, L3237, L3238, L3239, L3250, L3251, L3253, L3255, L3256, L3257, L3258, L3259, L3260, L3261, L3263, L3265, L3266, L3267, L3268, L3269, L3270, L3271, L3273, L3275, L3276, L3277, L3278, L3279, L3280, L3281, L3283, L3285, L3286, L3287, L3288, L3289, L5290, L5296, L5298, L5310, L5316, L5318
+- Baca dan reset counter, keluarga L3110 (34 model): L1110, L1118, L1119, L3100, L3101, L3104, L3105, L3106, L3107, L3108, L3109, L3110, L3111, L3114, L3115, L3116, L3117, L3118, L3119, L3150, L3151, L3152, L3153, L3156, L3158, L3160, L3161, L3163, L3165, L3166, L3168, L5190, L5196, L5198
 - Pembersihan head bertingkat: L1210, L3210, L3250, L3251, L3260, L5290
 - Menu mekanik: L3210, L3250, L3251
 
-Model lain sengaja ditolak, karena alamat memorinya bisa berbeda dan salah tulis bisa merusak printer.
+Model lain sengaja ditolak, karena kunci atau alamat memorinya berbeda dan salah tulis bisa merusak printer. Kalau modelmu berhasil dipakai, kabari lewat Issue supaya bisa ditandai terbukti.
 
 ## Sebelum mereset counter
 

@@ -138,7 +138,7 @@ async function readPrinter(info) {
   }
   const word = info.model.toUpperCase().match(/\bL\d{4}\b/)?.[0];
   if (!facts.models.includes(word)) {
-    empty(`${info.model} belum didukung`, `Model yang didukung: ${facts.models.join(', ')}. Model lain tidak disentuh, karena alamat memorinya bisa berbeda.`);
+    empty(`${info.model} belum didukung`, `TintaCare mengenal ${facts.models.length} model dari keluarga L3250 dan L3110. Model lain tidak disentuh, karena alamat memorinya bisa berbeda.`);
     return;
   }
   const answer = await run(`Membaca counter ${word}...`, () => invoke('read_printer', { path: info.path }));
@@ -178,8 +178,8 @@ function showReport() {
   rows('counters', report.counters.map((c) => [c.name, `${number(c.value)} dari ${number(c.maximum)} (${decimal(c.percent)}%)`]));
   rows('details', [
     ['Lembar tercetak', number(report.pages)],
-    ['Scan', number(report.scans)],
-    ['Gerakan head', number(report.headPasses)],
+    ...(report.scans == null ? [] : [['Scan', number(report.scans)]]),
+    ...(report.headPasses == null ? [] : [['Gerakan head', number(report.headPasses)]]),
     ['Firmware', report.firmware ?? 'Tidak terbaca'],
     ...(history ? [
       ['Pertama kali mencetak', history.firstPrint ?? 'Tidak tercatat'],
@@ -189,6 +189,9 @@ function showReport() {
       ['Kode error yang pernah muncul', history.errors],
     ] : []),
   ]);
+  $('untried').textContent = report.tried
+    ? 'Membaca counter di model ini sudah terbukti, tapi resetnya belum pernah dicoba di printer asli.'
+    : `TintaCare belum pernah dicoba di ${report.model} asli. Kunci dan alamatnya berasal dari penelitian terbuka, sekelompok dengan ${report.family}.`;
   showLevels();
   open(page);
 }

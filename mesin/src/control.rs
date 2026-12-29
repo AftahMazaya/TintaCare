@@ -112,9 +112,6 @@ impl Control {
 
     /// Starts a head cleaning. The printer works on it after this call returns.
     pub fn start_cleaning(&mut self, level: &CleaningLevel) -> Done<()> {
-        if !self.profile.has_cleaning_levels {
-            return Fail::printer("Tingkat pembersihan belum didukung untuk model ini.");
-        }
         let [low, high] = self.profile.read_key.to_le_bytes();
         self.send_service_data(&[0x1B, b'|', 0, 6, 0, low, high, 0x84, 0x7B, 0x42, level.code])
     }
